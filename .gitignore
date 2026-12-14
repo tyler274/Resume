@@ -317,3 +317,6 @@ TSWLatexianTemp*
 .direnv/
 result
 result-*
+
+# Generated company-tailored resume variants
+tailored/
