@@ -1,11 +1,11 @@
 ---
 name: ats-apply-browser
-description: Guides safe browser-subagent job application drafting across Workday, Greenhouse, Lever, Ashby, and SmartRecruiters with Candidate Home deduplication, per-turn upload staging, strict no-guessing pauses, and mandatory stops before Submit.
+description: Guides safe browser-subagent job application drafting and high-velocity batching across Workday, Greenhouse, Ashby, Lever, SmartRecruiters, Rippling, iCIMS, Oracle Cloud, and Indeed with single-origin batching, per-turn upload staging, 8-char email code fast-path, strict no-guessing pauses, bot-check safety, and post-batch tracker/HuntOS sync.
 ---
 
 # ATS Apply Browser Playbook
 
-Use this skill when driving a browser subagent to prepare one or more job applications across Workday, Greenhouse, Lever, Ashby, or SmartRecruiters. It enforces human-in-the-loop checkpoints for authentication, personal disclosures, and final submission.
+Use this skill when driving a browser subagent to draft or submit job applications across Workday, Greenhouse, Ashby, Lever, SmartRecruiters, Rippling, iCIMS, Oracle Cloud, and Indeed. It enforces human-in-the-loop checkpoints for authentication, personal disclosures, anti-bot gates, and final submission.
 
 ## Workflow
 
@@ -25,16 +25,15 @@ Once signed into Candidate Home (where the ATS provides one):
 2. Record every visible Req ID and role title.
 3. Pass the full exclusion list to `ats-job-swarm` (`--exclude-req` or `--exclude-file`) before finalizing which roles to draft so you never open a duplicate application or exceed an employer's rolling application cap.
 
-### 3. Stage Tailored PDFs Before Every Upload Turn
+### 3. Single-Origin Batching & Per-Turn Upload Staging
 
-Browser sandboxes clear the uploads folder when a browser turn ends. Follow this rule on **every** turn that uploads a resume:
+Browser sandboxes clear `uploads/` on cross-domain navigation and when a browser turn ends:
 
-1. Copy the chosen tailored PDF from `tailored/<company>-<track>.pdf` into:
+1. **Single-origin batches:** Group parallel tabs on a single origin (e.g., `job-boards.greenhouse.io` or `jobs.ashbyhq.com`) and do **not** click external auth/Dropbox/Drive triggers during a batch so `uploads/` is never wiped mid-run.
+2. Copy the chosen tailored PDF(s) from `tailored/` into:
    `<Artifact Directory>/browser_sandbox/uploads/<Clean_Recruiter_Filename>.pdf`
-   (for example, `FirstName_LastName_Resume_GPU_Systems.pdf`).
-2. Verify the staged file exists and matches the intended track before invoking the browser subagent.
-3. Re-stage the file before each subsequent upload turn; never assume a file staged in an earlier turn is still present.
-4. Stage only the single intended PDF for that application—never copy unrelated files or credentials into `uploads/`.
+3. Verify the staged file(s) exist before invoking the browser subagent, attach directly via `<input type="file">` (`setInputFiles`), and re-stage before every subsequent upload turn.
+4. Keep **Password Manager Hygiene** (`bw` / `op`): for Workday/iCIMS/portal logins, have the user authenticate and unlock Bitwarden (`bw`) or 1Password (`op`) in their own terminal—never paste master passwords in chat or log plaintext secrets.
 
 ### 4. Fill Forms Using Platform Reuse and Confirmed Standards
 
@@ -60,7 +59,7 @@ Consult [references/platform-playbooks.md](references/platform-playbooks.md) for
 
 Never guess, fabricate, or silently choose a default option for an unanswered required field.
 
-### 6. Strict Submission Gate
+### 6. Strict Submission, Verification Code, Bot-Check & Cleanup Gates
 
 - Advance the application through validation until reaching the final **Review** screen (or final pre-submit state on single-page forms).
 - Confirm on screen:
@@ -68,4 +67,12 @@ Never guess, fabricate, or silently choose a default option for an unanswered re
   2. Attached Resume filename matches the intended tailored track (and no stale duplicate resume remains attached)
   3. All required sections show green/complete without validation errors
 - **Stop on the Review screen and NEVER click Submit** unless the user explicitly opted into auto-submit for those exact Req IDs in the current session.
-- Return a concise summary table to the user (Req ID, Role Title, Attached Resume Filename, Draft/Tab Status, and any pending questions) so the user can review and submit directly.
+- **8-Character Greenhouse Email Security Code Fast-Path:** When a Greenhouse tab returns an HTTP 428 verification-code prompt, keep that tab open, immediately retrieve the latest 8-character code via read-only Gmail CLI before the ~10-minute expiration window closes, enter it, and verify the `/confirmation` screen (`Thank you for applying`).
+- **Strict Bot-Check Refusal:** Never attempt to solve, click through, wait out, or bypass any CAPTCHA, hCaptcha, reCAPTCHA, Cloudflare Turnstile, or anti-bot gate—mark `CAPTCHA_BLOCKED` and hand off directly to the user.
+- **Close Tabs As You Finish:** Close every confirmed (and recorded `NEEDS_INPUT`) browser tab immediately upon finishing it so zero orphaned ATS tabs accumulate across batches.
+- **Post-Batch Tracker & HuntOS Sync:** Immediately log confirmed outcomes and `action_needed` questions into the tracker JSON, push to git, and run:
+  ```sh
+  hunt import /path/to/applications.json --db ~/.hunt-os/hunt.db
+  hunt watchlist sync --db ~/.hunt-os/hunt.db
+  ```
+- Return a concise summary table to the user (Company, Req ID, Role Title, Attached Resume Filename, Status, and any pending questions).
