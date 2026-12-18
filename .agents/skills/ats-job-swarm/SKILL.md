@@ -18,7 +18,7 @@ Use this skill to search a target company's public Workday CXS or Greenhouse job
 Collect these inputs before spawning search workers:
 
 - **Target company and ATS coordinates**: provider (`workday` or `greenhouse`) and board identifier (`--host`, `--tenant`, `--site` for Workday; `--slug` for Greenhouse). See [references/ats-endpoints.md](references/ats-endpoints.md) for discovering coordinates from a public career URL.
-- **Exclusion list**: active, inactive, withdrawn, or declined Req IDs already harvested from Candidate Home (see `ats-apply-browser`) or prior runs. Save them to a file or pass them via `--exclude-req`.
+- **Exclusion list**: active, inactive, withdrawn, declined, or closed (employer filled or removed the posting) Req IDs already harvested from Candidate Home (see `ats-apply-browser`) or prior runs. Save them to a file or pass them via `--exclude-req`.
 - **Eligibility filters**: approved locations (for example, specific US cities or US-Remote), target seniority or years-of-experience (YoE) range, and work-mode preferences.
 - **Role tracks**: 2 to 5 disjoint technical tracks that match the candidate's real background (for example: `gpu-cuda`, `ai-agents`, `cloud-infra`, `bio-physical`, `fullstack-systems`).
 

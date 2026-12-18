@@ -70,9 +70,11 @@ Never guess, fabricate, or silently choose a default option for an unanswered re
 - **8-Character Greenhouse Email Security Code Fast-Path:** When a Greenhouse tab returns an HTTP 428 verification-code prompt, keep that tab open, immediately retrieve the latest 8-character code via read-only Gmail CLI before the ~10-minute expiration window closes, enter it, and verify the `/confirmation` screen (`Thank you for applying`).
 - **Strict Bot-Check Refusal:** Never attempt to solve, click through, wait out, or bypass any CAPTCHA, hCaptcha, reCAPTCHA, Cloudflare Turnstile, or anti-bot gate—mark `CAPTCHA_BLOCKED` and hand off directly to the user.
 - **Close Tabs As You Finish:** Close every confirmed (and recorded `NEEDS_INPUT`) browser tab immediately upon finishing it so zero orphaned ATS tabs accumulate across batches.
+- **Closed or Filled Postings:** When a posting says it has been filled, is no longer accepting applications, or returns "job not found" / 404, record the row as `closed` (keep `submittedVia: pending` unless it was already submitted) and quote the page message in `notes`. Never record these as `declined`; `declined` means the employer rejected the candidate, and `closed` rows are excluded from submission and decline counts.
 - **Post-Batch Tracker & HuntOS Sync:** Immediately log confirmed outcomes and `action_needed` questions into the tracker JSON, push to git, and run:
   ```sh
   hunt import /path/to/applications.json --db ~/.hunt-os/hunt.db
   hunt watchlist sync --db ~/.hunt-os/hunt.db
   ```
 - Return a concise summary table to the user (Company, Req ID, Role Title, Attached Resume Filename, Status, and any pending questions).
+- **Record Repeatable Manual Work in Linear:** When you do a step by hand that HuntOS could own (an email code relay, a helper script, a hand-written SQL row, arithmetic, a platform quirk), add a comment to the matching issue in the HuntOS Linear project (team Curie), or open a new issue following the `hunt-os-linear-ticket-writing` skill. Search existing issues first. Never include personal contact details, credentials or verification codes.
