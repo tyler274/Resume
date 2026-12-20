@@ -19,7 +19,8 @@
   pdfsubject={Software Engineer Resume},
   pdfcreator={Tyler Alamo Port},
   pdflang={en-US},
-  pdfkeywords={Software Engineer, Rust, Python, C, C++, CUDA, SYCL, OpenCL, HIP,
+  pdfkeywords={Systems Software Engineer, Operating Systems, UEFI, ZFS, PCIe, NVMe, QEMU,
+    moss, Sprout, NixOS, Irontomb, agent-board, SQLite, IndexedDB, MCP, Rust, Python, C, C++, CUDA, SYCL, OpenCL, HIP,
     GPU Programming, High-Performance Computing, HPC, FPGA, Systems Engineering,
     Image Processing, Imaging, Computer Vision, React, Docker,
     DevOps, Infrastructure, Tauri, Leptos, Dioxus, WebAssembly, Nix, Terraform,
@@ -139,68 +140,60 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Contact Info
 \begin{center}
-	\vspace*{-48pt}
-	{\Large \scshape Tyler Alamo Port}
+	\vspace*{-27pt}
+	{\Large \scshape Tyler Alamo Port}\\[2pt]
+	\textbf{Rust Systems Engineer} $\cdot$ Operating Systems $\cdot$ GPU Computing $\cdot$ Founding Engineer
 \end{center}
 \vspace*{-4pt}
 \hspace{7.25mm} \faGithub \hspace{0.25mm} \textbf{\href{https://github.com/tyler274}{github.com/tyler274}} \hspace{7.25mm} \faLinkedinSquare \hspace{0.25mm} \textbf{\href{https://linkedin.com/in/tyler-port-9a795455/}{linkedin.com/in/tyler-port-9a795455}} \\
 \vspace*{1pt}  \hspace{12.25mm} \faEnvelope \hspace{0.1mm} \textbf{\href{mailto:tp@dabney.moe}{tp@dabney.moe}} \hspace{8.25mm} \faGlobe \hspace{0.1mm} \textbf{\href{https://dabney.moe}{dabney.moe}} \hspace{8.25mm} \faMobile : \textbf{\href{tel:+15167767470}{+1 (516) 776-7470}}\\
-\vspace*{-11pt}
 \smallskip
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Education
-\header{Education}
-%\smallskip
+\header{Selected systems projects}
 \begin{body}
-	\vspace{10pt}
-	\textbf{California Inst. of Technology [Caltech]}{}, \emph{B.S. in
-	\textbf{Computer Science}:} \hfill \emph{Jun. 2022}{} \\
-	\vspace{-5pt}
-	\begin{itemize} \itemsep -2pt
-		\item Focused on low-level GPU parallel algorithm acceleration; taught GPU Programming (CUDA) and Rust.
+	\vspace{8pt}
+	\begin{itemize} \itemsep 0pt
+		\item \textbf{\href{https://github.com/tyler274/moss-kernel}{moss} and \href{https://github.com/tyler274/sprout}{Sprout}}: Extended two Rust forks with recursive PCIe enumeration and multi-controller NVMe support in the kernel, and read-only ZFS access in the UEFI bootloader.
+		\item \textbf{\href{https://github.com/tyler274/nixos}{NixOS}}: Built a hybrid live USB image and automated boot and ZFS installer checks in QEMU with OVMF.
+		\item \textbf{\href{https://github.com/tyler274/ElyLD}{ElyLD} and \href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}}: Added in-place incremental ELF linking to a fork of Wild. Built a Rust allocator with the mimalloc v3 C ABI and verified allocator properties with Kani.
 	\end{itemize}
 \end{body}
-
-\smallskip
-\vspace*{-11pt}
+\vspace*{-6pt}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Experience
-\header{Work and Experience}
+\header{Experience}
 \begin{body}
 	\vspace{8pt} % Reduced space
 
 	\textbf{Coda Health}, \emph{Founding Senior Software Engineer} \hfill \emph{October 2026 - November 2026}\\
 	\vspace*{-6pt}
 	\begin{itemize} \itemsep -2pt
-		\item Built Coda Health's Rust clinical platform to MVP in under two months before moving on to my own vision: clinician and patient web apps, multi-tenant Postgres, real-time streaming, and mobile health sync.
-		\item Engineered the tool-calling AI assistant, local semantic search, medical document extraction, health-portal and browser integrations, and care workflows verified with TLA+ formal models and browser tests.
-		\item Automated reproducible Nix containers, Google Cloud deployments in OpenTofu (Cloud Run, Kubernetes, Cloud SQL), OpenTelemetry/Datadog observability, and Firecracker-sandboxed CI.
+		\item Built the clinical MVP in under two months. Shipped clinician and patient apps backed by Rust, Axum, multi-tenant PostgreSQL, and mobile health sync.
+		\item Built a tool-calling assistant with local search and medical document extraction. Modeled care workflows in TLA+ and tested them in the browser.
+		\item Automated Google Cloud deployments with Nix and OpenTofu. Isolated CI jobs in Firecracker microVMs.
 	\end{itemize}
 	\vspace*{-6pt}
 
 	\textbf{Tivara, New York City}, \emph{Founding Software Engineer} \hfill \emph{May 2025 - August 2025}\\
 	\vspace*{-6pt}
 	\begin{itemize} \itemsep -2pt
-		\item Oversaw end-to-end development and pilot launch of AI voice agents for patient intake and scheduling across two U.S. clinical networks.
-		\item Full-stack development of the clinician-facing product in TypeScript, React, and Node.js: intake/scheduling UI, APIs, and pilot operations.
+		\item Launched voice agents for patient intake and scheduling at two U.S. clinical networks. Built the clinician interface and APIs with TypeScript, React, and Node.js, and ran the pilots.
 	\end{itemize}
 	\vspace*{-6pt}
 
 	\textbf{Freelance Engineer and Independent Game Developer} \hfill \emph{October 2024 - Present}\\
 	\vspace*{-6pt}
 	\begin{itemize} \itemsep -2pt
-		\item Building \href{https://github.com/tyler274/elysian-studio}{Elysian Studio}, \href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}, and \href{https://github.com/tyler274/ElyLD}{ElyLD}: safe-Rust slicer, allocator, and incremental ELF linker.
-		\item Wrote a from-scratch Rust rewrite of \texttt{gssproxy} (GSSAPI/Kerberos daemon and mechglue interposer) with MIT krb5/GSSAPI FFI and Kani proofs of the XDR/gssx wire codec.
+		\item Built Rust, Python, and C++ software for clients. Developed deterministic CPU slicing and Vulkan compute contours for \href{https://github.com/tyler274/elysian-studio}{Elysian Studio}, a Rust 3D printing application.
+		\item Rewrote \href{https://github.com/tyler274/gssproxy}{gssproxy} in Rust with MIT Kerberos FFI and Kani proofs for the XDR wire codec.
 	\end{itemize}
 	\vspace*{-6pt}
 
 	\textbf{\href{https://dabney.moe}{Dabney.moe}}, \emph{Creator \& Maintainer (Side Project)} \hfill \emph{2016 - Present}\\
 	\vspace*{-6pt}
 	\begin{itemize} \itemsep -2pt
-		\item Personal platform since 2016; rebuilt into one Rust UI crate targeting Web (Leptos SSR + WASM), Desktop, and Android (Tauri v2) via Nix multi-cloud (GCP/AWS/Azure) Terraform CI/CD.
-		\item Built \href{https://dabney.moe/demo}{Curie} from November 2026: zero-PHI local-first clinical suite (Portable Health Passports, 3D diabetes/CGM \& mental health panels, Physician Non-BAA Safe Mode, 9 locales + Semitic RTL, Android APK/F-Droid w/ Health Connect \& Keystore vault) plus \href{https://dabney.moe/dux/}{Dux} genetics workbench.
+		\item Built \href{https://dabney.moe/demo}{Curie}, a local-first clinical suite with portable health records and glucose analytics, and \href{https://dabney.moe/dux/}{Dux}, a browser-based genetics workbench. Deployed Rust apps across web, desktop, and Android with Leptos and Tauri.
 	\end{itemize}
 	\vspace*{-6pt}
 
@@ -253,14 +246,12 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Projects
-\header{Projects}
+\header{Developer tools}
 \begin{body}
 	\vspace{7pt}
-	\begin{itemize} \itemsep -2pt
-		\item \textbf{\href{https://dabney.moe/demo}{Curie (Dabney.moe)}} (\href{https://dabney.moe/clinical/patient}{Demo} / \href{https://dabney.moe/android}{Android}): Clean-room Rust/WASM \& Android clinical suite: medical portal sign-in, SHA-256 health passports, HIPAA records release, 42 CFR Part 2 isolation, grounded AI chat, and 3D glucose analytics.
-		\item \textbf{\href{https://github.com/tyler274/elysian-studio}{Elysian Studio}}: AGPL safe-Rust rewrite of Bambu Studio; integer-deterministic CPU slicing, wgpu Vulkan compute contours, iced UI, and open LAN printer I/O.
-		\item \textbf{\href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}}: Pure-Rust drop-in for Microsoft mimalloc v3.5.2 (\texttt{libmimalloc.so.3}, \texttt{mi\_*}) with always-on \texttt{MI\_SECURE} mitigations, WASM \texttt{GlobalAlloc}, Kani proofs, and a NixOS malloc provider.
-		\item \textbf{\href{https://github.com/tyler274/ElyLD}{ElyLD}}: GNU-ld-compatible incremental ELF linker (Wild fork); \texttt{--incremental} in-place patching, Linux kernel \texttt{vmlinux}, glibc DSOs, and NixOS stdenv linker.
+	\begin{itemize} \itemsep 0pt
+		\item \textbf{\href{https://github.com/tyler274/irontomb}{Irontomb}}: Built a local-first project board in Rust, Leptos, and Tauri. Implemented atomic browser saves in IndexedDB, desktop persistence in SQLite, and portable backups across both stores.
+		\item \textbf{\href{https://github.com/tyler274/agent-board}{agent-board}}: Built a Rust library, CLI, and MCP server for cooperating agents. SQLite stores messages and grants atomic leases so two agents cannot claim the same resource at once.
 	\end{itemize}
 \end{body}
 
@@ -272,12 +263,16 @@
 \begin{body}
 	\vspace{7pt}
 	\begin{itemize} \itemsep -2pt
-		\item \uline{Languages:} \textbf{Rust}, \textbf{Python}, \textbf{C/C++},
-		\textbf{CUDA/SYCL/OpenCL/HIP (GPU Programming)}, SQL, Swift, Java/Kotlin, TypeScript/JavaScript, React, C\#,
-		Haskell, OCaml, VHDL.
-		\item \uline{Platforms/Technology:} Linux (Gentoo/Arch/RHEL/Debian), Dioxus, Leptos/WASM, Tauri, PostgreSQL (\texttt{pgvector}), Valkey/Redis, Nix, OpenTofu/Terraform, GCP, Docker, HPC, FPGAs (Intel, AMD), Git, Windows, macOS, BSD.
-		\item \uline{Specialties:} \textbf{GPU Computing \& Parallelization}, \textbf{Systems Engineering}, \textbf{DevOps \& Cloud Infrastructure (GCP, Nix, OpenTofu)}, \textbf{Image Processing \& Computer Vision}, LLM Agent Harnesses, Formal Verification (TLA+, Kani), OpenTelemetry/Datadog, HPC, Memory Allocators, ELF Linkers, AI/ML (PyTorch), Relational Databases.
+		\item \textbf{Systems:} Rust, C, C++, Linux, UEFI, ZFS, ELF, memory allocation, QEMU, Kani, TLA+.
+		\item \textbf{Accelerated computing:} CUDA, SYCL, OpenCL, HIP, FPGA, VHDL, Vulkan, PyTorch, Python.
+		\item \textbf{Applications and infrastructure:} WebAssembly, TypeScript, SQL, Nix, Terraform, GCP, OpenTelemetry.
 	\end{itemize}
+\end{body}
+\vspace*{-6pt}
+\header{Education}
+\begin{body}
+	\vspace{10pt}
+	\textbf{California Institute of Technology (Caltech)}, B.S. in Computer Science \hfill \emph{June 2022}
 \end{body}
 
 \end{document}
