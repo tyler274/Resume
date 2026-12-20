@@ -1,283 +1,119 @@
-\documentclass[8pt]{article}
-\usepackage{fullpage}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage[usenames]{color}
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.55in,top=0.42in,bottom=0.4in]{geometry}
 \usepackage{fontspec}
-\usepackage{fontawesome}
-\usepackage{hyperref}
-\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{etoolbox}
 \usepackage{tikz}
-\usetikzlibrary{calc}
-\usepackage{eso-pic}
+\usepackage{hyperref}
 
-% --- Document metadata: gives ATS / AI PDF parsers reliable Title, Author,
-% --- language, and keyword hints from the PDF's /Info + XMP streams.
+\setmainfont{texgyreheros}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Ligatures=NoCommon]
+\definecolor{ink}{HTML}{17293B}
+\definecolor{accent}{HTML}{006665}
+\definecolor{muted}{HTML}{44596A}
 \hypersetup{
-  pdftitle={Tyler Alamo Port -- Software Engineer Resume},
-  pdfauthor={Tyler Alamo Port},
-  pdfsubject={Software Engineer Resume},
-  pdfcreator={Tyler Alamo Port},
-  pdflang={en-US},
-  pdfkeywords={Software Engineer, Rust, Python, C, C++, CUDA, SYCL, OpenCL, HIP,
-    GPU Programming, High-Performance Computing, HPC, FPGA, Systems Engineering,
-    Image Processing, Imaging, Computer Vision, React, Docker,
-    DevOps, Infrastructure, Tauri, Leptos, Dioxus, WebAssembly, Nix, Terraform,
-    OpenTofu, GCP, SeaORM, pgvector, Valkey, Redis, OpenTelemetry, Datadog, TLA+, Kani,
-    FHIR, PKCE, Tesseract, HealthKit, Health Connect, GSSAPI, Kerberos, SQL, PostgreSQL, Caltech,
-    Dabney.moe, Curie, Coda Health, Founding Senior Software Engineer, Clinical Workspace, Elysian Studio, ElyMalloc, ElyLD,
-    Allocator, Linker, ELF, mimalloc, wgpu},
-  hidelinks
+  pdftitle={Tyler Alamo Port - Rust Systems Engineer},
+  pdfauthor={Tyler Alamo Port}, pdflang={en-US},
+  pdfsubject={Software engineering resume},
+  colorlinks=true, urlcolor=accent
 }
-
-% Keep glyph-to-Unicode mapping intact so copied/extracted text is clean,
-% and never break words across lines (hyphenation confuses naive parsers).
-\hyphenpenalty=10000
-\exhyphenpenalty=10000
-
-% --- Subtle technical background -------------------------------------------
-% Drawn as vector graphics in the page background only. It carries NO text,
-% so the PDF text layer (what AI/ATS systems extract) is completely unaffected,
-% and the very low ink density keeps all foreground text fully legible.
-\newcommand{\circuitmotif}{%
-  \begin{scope}[line width=0.45pt, draw=blue!13, fill=blue!13,
-                line cap=round, line join=round]
-    \draw (0,0) -- (1.6,0) -- (1.6,-0.9) -- (2.8,-0.9);
-    \draw (0,-0.5) -- (1.1,-0.5) -- (1.1,-1.7) -- (2.4,-1.7);
-    \draw (0.6,0) -- (0.6,-2.2) -- (2.0,-2.2);
-    \foreach \p in {(0,0),(1.6,0),(1.6,-0.9),(2.8,-0.9),%
-                    (1.1,-1.7),(2.4,-1.7),(0.6,-2.2),(2.0,-2.2)}{%
-      \fill \p circle (1.3pt);
-    }
-  \end{scope}%
-}
-\AddToShipoutPictureBG*{%
-  \begin{tikzpicture}[overlay, remember picture]
-    \begin{scope}
-      \clip (current page.south west) rectangle (current page.north east);
-      \draw[line width=0.2pt, black!5, step=0.55cm]
-        (current page.south west) grid (current page.north east);
-      \begin{scope}[shift={($(current page.north west)+(1.0cm,-1.3cm)$)}]
-        \circuitmotif
-      \end{scope}
-      \begin{scope}[shift={($(current page.south east)+(-1.0cm,1.3cm)$)}, rotate=180]
-        \circuitmotif
-      \end{scope}
+% Background only: a two-register datapath with a feedback mux and shared clock.
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[step=5mm,draw=accent!8,line width=0.2pt]
+      (current page.south west) grid (current page.north east);
+    \begin{scope}[shift={(current page.north east)},x=1mm,y=1mm,
+                  draw=accent!43,line width=0.55pt,line join=round]
+      \draw (-66,-12) -- (-59,-12) (-57.5,-13.25) -- ++(0,-3.75);
+      \draw (-59,-14) -- (-56,-12.5) -- (-56,-9.5) -- (-59,-8) -- cycle;
+      \draw (-56,-11) -- (-51,-11);
+      \foreach \x in {-51,-28} {
+        \draw (\x,-15) rectangle ++(7,6);
+        \draw (\x+2,-15) -- (\x+3.5,-13.5) -- (\x+5,-15);
+        \draw (\x+3.5,-15) -- ++(0,-2);
+      }
+      \draw (-44,-11) -- (-28,-11) (-21,-11) -- (-14,-11);
+      \draw (-18,-11) |- (-62,-6) |- (-59,-9.5);
+      \draw (-54,-17) -- (-24.5,-17);
+      \fill[accent!43] (-18,-11) circle (0.45) (-47.5,-17) circle (0.45);
     \end{scope}
   \end{tikzpicture}%
 }
-
-\leftmargin=0.1in
-\oddsidemargin=0.10in
-\textwidth=6.05in
-\topmargin=-0.38in
-\textheight=9.65in
-
+\pagestyle{empty}
 \raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
 
-%\pagenumbering{arabic}
-\pagenumbering{gobble}
-
-\def\bull{\vrule height 0.8ex width .7ex depth -.1ex }
-% DEFINITIONS FOR RESUME
-
-\newenvironment{changemargin}[2]{%
-  \begin{list}{}{%
-    \setlength{\topsep}{0pt}%
-    \setlength{\leftmargin}{#1}%
-    \setlength{\rightmargin}{#2}%
-    \setlength{\listparindent}{\parindent}%
-    \setlength{\itemindent}{\parindent}%
-    \setlength{\parsep}{0pt}%
-    \setlength{\itemsep}{-2pt}%
-  }%
-  \item[]}{\end{list}
-}
-
-\newcommand{\lineover}{
-	\begin{changemargin}{-0.05in}{-0.05in}
-		\vspace*{-10pt}
-		\hrulefill \\
-		\vspace*{-4pt}
-	\end{changemargin}
-}
-
-\newcommand{\header}[1]{
-	\begin{changemargin}{-0.5in}{-0.5in}
-		\scshape{#1}\\
-  	\lineover
-	\end{changemargin}
-}
-
-\newcommand{\contact}[4]{
-	\begin{changemargin}{-0.5in}{-0.5in}
-		\begin{center}
-			{\Large \scshape {#1}}\\ \smallskip
-			{#2}\\ \smallskip 
-			{#3}\\ \smallskip
-			{#4}\smallskip
-		\end{center}
-	\end{changemargin}
-}
-
-\newenvironment{body} {
-	\vspace*{-10pt}
-	\begin{changemargin}{-0.25in}{-0.5in}
-  }	
-	{\end{changemargin}
-}	
-
-\newcommand{\school}[4]{
-	\textbf{#1} \hfill \emph{#2\\}
-	#3\\ 
-	#4\\
-}
-
-% END RESUME DEFINITIONS
+\newcommand{\heading}[1]{%
+  \par\vspace{8pt}{\color{accent}\fontsize{12}{14}\selectfont\bfseries #1\quad
+  \textcolor{accent!35}{\leaders\hrule height 3.8pt depth -3.2pt\hfill}\par}\vspace{2pt}}
+\newcommand{\role}[3]{%
+  \par\addvspace{4pt}\textbf{#1}\ifblank{#2}{}{\sep #2}\sep{\color{muted}\small #3}\par}
+\newcommand{\point}[1]{%
+  \par\addvspace{1pt}\hangindent=11pt\makebox[11pt][l]{\textcolor{accent}{\textbullet}}#1\par}
+\newcommand{\sep}{\enspace\textcolor{muted}{\textperiodcentered}\enspace}
 
 \begin{document}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Contact Info
-\begin{center}
-	\vspace*{-48pt}
-	{\Large \scshape Tyler Alamo Port}
-\end{center}
-\vspace*{-4pt}
-\hspace{7.25mm} \faGithub \hspace{0.25mm} \textbf{\href{https://github.com/tyler274}{github.com/tyler274}} \hspace{7.25mm} \faLinkedinSquare \hspace{0.25mm} \textbf{\href{https://linkedin.com/in/tyler-port-9a795455/}{linkedin.com/in/tyler-port-9a795455}} \\
-\vspace*{1pt}  \hspace{12.25mm} \faEnvelope \hspace{0.1mm} \textbf{\href{mailto:tp@dabney.moe}{tp@dabney.moe}} \hspace{8.25mm} \faGlobe \hspace{0.1mm} \textbf{\href{https://dabney.moe}{dabney.moe}} \hspace{8.25mm} \faMobile : \textbf{\href{tel:+15167767470}{+1 (516) 776-7470}}\\
-\vspace*{-11pt}
-\smallskip
+\color{ink}
+{\fontsize{24}{27}\selectfont\bfseries Tyler Alamo Port\par}
+{\fontsize{12}{16}\selectfont\textbf{Rust Systems Engineer}\sep Operating Systems\sep GPU Computing\sep Founding Engineer\par}
+\vspace{3pt}
+{\fontsize{9.5}{12}\selectfont
+\href{mailto:tp@dabney.moe}{tp@dabney.moe}\sep
+\href{tel:+15167767470}{+1 (516) 776-7470}\sep
+\href{https://dabney.moe}{dabney.moe}\sep
+\href{https://github.com/tyler274}{github.com/tyler274}\sep
+\href{https://linkedin.com/in/tyler-port-9a795455/}{linkedin.com/in/tyler-port-9a795455}\par}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Education
-\header{Education}
-%\smallskip
-\begin{body}
-	\vspace{10pt}
-	\textbf{California Inst. of Technology [Caltech]}{}, \emph{B.S. in
-	\textbf{Computer Science}:} \hfill \emph{Jun. 2022}{} \\
-	\vspace{-5pt}
-	\begin{itemize} \itemsep -2pt
-		\item Focused on low-level GPU parallel algorithm acceleration; taught GPU Programming (CUDA) and Rust.
-	\end{itemize}
-\end{body}
+\heading{Projects}
+\point{\textbf{\href{https://github.com/tyler274/moss-kernel}{moss} and \href{https://github.com/tyler274/sprout}{Sprout}}: Extended two Rust forks with recursive PCIe discovery and multi-controller NVMe support in the moss kernel and read-only ZFS access in the Sprout UEFI bootloader.}
+\point{\textbf{\href{https://github.com/tyler274/nixos}{NixOS}}: Built a hybrid live USB image and automated boot and ZFS installer tests in QEMU with OVMF.}
+\point{\textbf{\href{https://github.com/tyler274/ElyLD}{ElyLD}}: My fork of Wild links the x86-64 Linux kernel and glibc for a bootable system. QEMU tests boot the kernel.}
+\point{\textbf{\href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}}: Built a Rust allocator that exposes the mimalloc v3 C ABI to C callers. It has been stable as the primary system allocator on my own devices since September 2026.}
+\point{\textbf{\href{https://github.com/tyler274/gssproxy}{gssproxy}}: My Rust rewrite calls the MIT Kerberos and GSSAPI C libraries through a foreign function interface (FFI).}
+\point{\textbf{Formal verification}: Used Kani for bounded checks of gssproxy's XDR/gssx round trips and ElyMalloc's padding math.}
+\point{\textbf{\href{https://github.com/tyler274/agent-board}{agent-board}}: Built a Rust Model Context Protocol (MCP) server with atomic SQLite leases for AI agents.}
+\point{\textbf{\href{https://github.com/tyler274/irontomb}{Irontomb}}: Built a local-first project board with atomic IndexedDB saves, desktop SQLite storage and portable backups.}
 
-\smallskip
-\vspace*{-11pt}
+\heading{Experience}
+\role{Coda Health}{Founding Senior Software Engineer}{October 2026 - November 2026}
+\point{Shipped the startup's clinical MVP in under two months. Built clinician and patient apps with Rust, Axum, multi-tenant PostgreSQL and mobile health data sync.}
+\point{Modeled care workflow synchronization in TLA+ and tested the implementation in the browser.}
+\point{Automated Google Cloud deployments with Nix and OpenTofu. Isolated CI jobs in Firecracker microVMs.}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Experience
-\header{Work and Experience}
-\begin{body}
-	\vspace{8pt} % Reduced space
+\role{Tivara}{Founding Software Engineer, New York City}{May 2025 - August 2025}
+\point{Launched AI voice agent pilots for intake and scheduling at two U.S. clinical networks. Built the clinician interface in React and TypeScript, wrote Node.js APIs and ran the pilots.}
 
-	\textbf{Coda Health}, \emph{Founding Senior Software Engineer} \hfill \emph{October 2026 - November 2026}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Built Coda Health's Rust clinical platform to MVP in under two months before moving on to my own vision: clinician and patient web apps, multi-tenant Postgres, real-time streaming, and mobile health sync.
-		\item Engineered the tool-calling AI assistant, local semantic search, medical document extraction, health-portal and browser integrations, and care workflows verified with TLA+ formal models and browser tests.
-		\item Automated reproducible Nix containers, Google Cloud deployments in OpenTofu (Cloud Run, Kubernetes, Cloud SQL), OpenTelemetry/Datadog observability, and Firecracker-sandboxed CI.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{Freelance Engineer and Independent Game Developer}{}{October 2024 - Present}
+\point{Built Rust, Python and C++ software for clients. Developed deterministic CPU slicing and Vulkan compute contours for \href{https://github.com/tyler274/elysian-studio}{Elysian Studio}, a Rust 3D printing application.}
+\role{\href{https://dabney.moe}{Dabney.moe}}{Creator and Maintainer (side project)}{2016 - Present}
+\point{Built \href{https://dabney.moe/demo}{Curie} for local health records and glucose analytics, and \href{https://dabney.moe/dux/}{Dux} for browser-based genetics analysis. Shipped Rust apps on web, desktop and Android with Leptos and Tauri.}
 
-	\textbf{Tivara, New York City}, \emph{Founding Software Engineer} \hfill \emph{May 2025 - August 2025}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Oversaw end-to-end development and pilot launch of AI voice agents for patient intake and scheduling across two U.S. clinical networks.
-		\item Full-stack development of the clinician-facing product in TypeScript, React, and Node.js: intake/scheduling UI, APIs, and pilot operations.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{Carl Zeiss AG}{System Software Engineer, Germany}{March 2023 - March 2024}
+\point{Led systems engineering for GPU and FPGA imaging in CUDA C++, SYCL and Python. Mentored master's students and interns on performance optimization for real-time computer vision pipelines.}
+\point{Implemented, tested and deployed PyTorch models on FPGAs for real-time image processing.}
 
-	\textbf{Freelance Engineer and Independent Game Developer} \hfill \emph{October 2024 - Present}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Building \href{https://github.com/tyler274/elysian-studio}{Elysian Studio}, \href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}, and \href{https://github.com/tyler274/ElyLD}{ElyLD}: safe-Rust slicer, allocator, and incremental ELF linker.
-		\item Wrote a from-scratch Rust rewrite of \texttt{gssproxy} (GSSAPI/Kerberos daemon and mechglue interposer) with MIT krb5/GSSAPI FFI and Kani proofs of the XDR/gssx wire codec.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{Caltech}{Lecturer and Teaching Assistant in Computer Science}{April 2018 - June 2022}
+\point{Taught and developed material for NVIDIA CUDA GPU programming (CS179), porting operating systems code from C to Rust (CS11 workshop) and relational databases with SQL (CS121).}
 
-	\textbf{\href{https://dabney.moe}{Dabney.moe}}, \emph{Creator \& Maintainer (Side Project)} \hfill \emph{2016 - Present}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Personal platform since 2016; rebuilt into one Rust UI crate targeting Web (Leptos SSR + WASM), Desktop, and Android (Tauri v2) via Nix multi-cloud (GCP/AWS/Azure) Terraform CI/CD.
-		\item Built \href{https://dabney.moe/demo}{Curie} from November 2026: zero-PHI local-first clinical suite (Portable Health Passports, 3D diabetes/CGM \& mental health panels, Physician Non-BAA Safe Mode, 9 locales + Semitic RTL, Android APK/F-Droid w/ Health Connect \& Keystore vault) plus \href{https://dabney.moe/dux/}{Dux} genetics workbench.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{Tinder Inc.}{Software Engineering Intern}{June 2018 - August 2018}
+\point{Built Prometheus and Grafana tools in Python and Puppet to trace microservice dependencies and slowdowns.}
 
-	\textbf{Carl Zeiss AG., Germany}, \emph{System Software Engineer} \hfill \emph{March 2023 - March 2024}\\
-	\vspace*{-6pt} % Reduced space
-	\begin{itemize} \itemsep -2pt % Ensure negative itemsep
-		\item Led systems engineering for GPU/FPGA imaging and computer-vision workloads (CUDA C++, SYCL, Python) and mentored master's students and interns on real-time pipeline optimization.
-		\item Developed, deployed, and tested FPGA implementations of PyTorch models for real-time ISP and computer-vision pipelines.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{NASA Jet Propulsion Laboratory}{Software Engineering Intern}{January 2018 - June 2018}
+\point{Accelerated Europa Lander orbital simulations by porting MATLAB code to parallel CUDA C++.}
 
-	\textbf{Caltech}, \emph{Lecturer and Teaching Assistant in Computer Science} \hfill \emph{April 2018 - June 2022}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Taught and developed material for CS179 (Nvidia CUDA GPU Programming), the CS11 Rust workshop (C-to-Rust CS24 OS ports), and CS121 (relational databases and SQL).
-	\end{itemize}
-	\vspace*{-6pt}
+\role{Caltech IMSS}{IMSS Representative and UGCS Systems Administrator}{January 2016 - June 2022}
+\point{Managed a 150 TB storage array and a high-availability Linux compute cluster for thousands of campus users.}
 
-	\textbf{Tinder Inc.}, \emph{Software Engineering Intern} \hfill \emph{June 2018 - August 2018}\\
-	\vspace*{-5pt}
-	\begin{itemize} \itemsep -2pt
-		\item Built Prometheus/Grafana tooling (Python, Puppet) tracing microservice dependencies and degradation.
-	\end{itemize}
-	\vspace*{-6pt}
+\role{KarmaFleet}{Director of Technology}{January 2015 - September 2016}
+\point{Built a Python, Flask and PostgreSQL app for 4,500+ users. Managed Docker, CI, monitoring and VoIP.}
 
-	\textbf{NASA Jet Propulsion Lab}, \emph{Software Engineering Intern} \hfill \emph{January 2018 - June 2018}\\
-	\vspace*{-5pt}
-	\begin{itemize} \itemsep -2pt
-		\item Accelerated Europa Lander orbital simulations via MATLAB-to-CUDA C++ parallelization.
-	\end{itemize}
-	\vspace*{-6pt}
+\heading{Skills}
+\textbf{Systems:} Rust, C, C++, Linux, UEFI, ZFS, ELF, memory allocation, QEMU, Kani, TLA+.\par
+\textbf{Accelerated computing:} CUDA, SYCL, OpenCL, HIP, FPGA, VHDL, Vulkan, PyTorch, Python.\par
+\textbf{Applications and infrastructure:} WebAssembly, TypeScript, SQL, Nix, Terraform, GCP, OpenTelemetry.\par
 
-	\textbf{Caltech IMSS}, \emph{IMSS Representative and UGCS Systems Administrator} \hfill \emph{January 2016 - June 2022}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Administered 150TB storage array and HA Linux compute cluster for thousands of campus users.
-	\end{itemize}
-	\vspace*{-6pt}
-
-	\textbf{KarmaFleet}, \emph{Director of Technology} \hfill \emph{January 2015 - September 2016}\\
-	\vspace*{-6pt}
-	\begin{itemize} \itemsep -2pt
-		\item Architected Python/Flask/PostgreSQL app for 4500+ users; managed Docker, CI, monitoring, and VoIP.
-	\end{itemize}
-	\vspace*{-6pt}
-
-\end{body}
-
-\vspace*{-6pt}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Projects
-\header{Projects}
-\begin{body}
-	\vspace{7pt}
-	\begin{itemize} \itemsep -2pt
-		\item \textbf{\href{https://dabney.moe/demo}{Curie (Dabney.moe)}} (\href{https://dabney.moe/clinical/patient}{Demo} / \href{https://dabney.moe/android}{Android}): Clean-room Rust/WASM \& Android clinical suite: medical portal sign-in, SHA-256 health passports, HIPAA records release, 42 CFR Part 2 isolation, grounded AI chat, and 3D glucose analytics.
-		\item \textbf{\href{https://github.com/tyler274/elysian-studio}{Elysian Studio}}: AGPL safe-Rust rewrite of Bambu Studio; integer-deterministic CPU slicing, wgpu Vulkan compute contours, iced UI, and open LAN printer I/O.
-		\item \textbf{\href{https://github.com/tyler274/ElyMalloc}{ElyMalloc}}: Pure-Rust drop-in for Microsoft mimalloc v3.5.2 (\texttt{libmimalloc.so.3}, \texttt{mi\_*}) with always-on \texttt{MI\_SECURE} mitigations, WASM \texttt{GlobalAlloc}, Kani proofs, and a NixOS malloc provider.
-		\item \textbf{\href{https://github.com/tyler274/ElyLD}{ElyLD}}: GNU-ld-compatible incremental ELF linker (Wild fork); \texttt{--incremental} in-place patching, Linux kernel \texttt{vmlinux}, glibc DSOs, and NixOS stdenv linker.
-	\end{itemize}
-\end{body}
-
-\vspace*{-8pt}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Skills
-\header{Skills}
-\begin{body}
-	\vspace{7pt}
-	\begin{itemize} \itemsep -2pt
-		\item \uline{Languages:} \textbf{Rust}, \textbf{Python}, \textbf{C/C++},
-		\textbf{CUDA/SYCL/OpenCL/HIP (GPU Programming)}, SQL, Swift, Java/Kotlin, TypeScript/JavaScript, React, C\#,
-		Haskell, OCaml, VHDL.
-		\item \uline{Platforms/Technology:} Linux (Gentoo/Arch/RHEL/Debian), Dioxus, Leptos/WASM, Tauri, PostgreSQL (\texttt{pgvector}), Valkey/Redis, Nix, OpenTofu/Terraform, GCP, Docker, HPC, FPGAs (Intel, AMD), Git, Windows, macOS, BSD.
-		\item \uline{Specialties:} \textbf{GPU Computing \& Parallelization}, \textbf{Systems Engineering}, \textbf{DevOps \& Cloud Infrastructure (GCP, Nix, OpenTofu)}, \textbf{Image Processing \& Computer Vision}, LLM Agent Harnesses, Formal Verification (TLA+, Kani), OpenTelemetry/Datadog, HPC, Memory Allocators, ELF Linkers, AI/ML (PyTorch), Relational Databases.
-	\end{itemize}
-\end{body}
-
+\heading{Education}
+\textbf{California Institute of Technology (Caltech)}, B.S. in Computer Science\sep{\color{muted}June 2022}
 \end{document}
